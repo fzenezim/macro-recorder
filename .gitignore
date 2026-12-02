@@ -14,3 +14,5 @@ macrorecorder.spec
 # Secrets / configs locais
 .env
 *.local
+# Pasta local de dependências (criada pelo instalar.py — portável)
+deps/

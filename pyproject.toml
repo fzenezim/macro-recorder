@@ -20,6 +20,8 @@ dependencies = [
     "opencv-python>=4.8",
     "numpy>=1.26",
     "pywin32>=306",
+    # GUI (customtkinter puxa darkdetect automaticamente)
+    "customtkinter>=5.2",
 ]
 
 [project.optional-dependencies]
