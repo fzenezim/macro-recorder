@@ -92,6 +92,16 @@ hiddenimports = [
     "pyperclip",
     "cv2",
     "numpy",
+    # stdlib que o PyInstaller NAO coletou no base_library.zip (customtkinter
+    # importa `platform`; o app usa subprocess/socket/importlib/typing/tkinter)
+    "platform",
+    "subprocess",
+    "socket",
+    "importlib",
+    "importlib.util",
+    "typing",
+    "tkinter",
+    "tkinter.filedialog",
 ]
 
 # ---------------------------------------------------------------------------
