@@ -8,7 +8,39 @@ absolutas — para o replay continuar funcionando mesmo com a janela movida.
 Duo com **Excel de apoio** (1 linha = 1 execução; cada coluna vira
 placeholder `{campo}`) e **GUI Tkinter** com hotkey F9.
 
-## Instalação
+## ▶️ Rodar SEM `.exe` (recomendado — evita o SmartScreen do Defender)
+
+Se o **Microsoft Defender SmartScreen** bloquear o `.exe` (app "não
+reconhecido"), **não assine e não distribua o `.exe`** — rode pelo **Python**
+que já está na máquina. O SmartScreen só avalia executáveis; o
+`python.exe` + libs do PyPI já têm reputação e **não disparam o aviso**.
+
+Requisito: ter o **Python instalado** (≥ 3.10) — marque
+*"Add python.exe to PATH"* na instalação (https://python.org/downloads).
+
+```bash
+# 1) Clone (ou baixe o zip) do repositório
+git clone https://github.com/fzenezim/macro-recorder.git
+cd macro-recorder
+
+# 2) Instale as dependências numa pasta LOCAL (sem venv, sem admin, sem mexer no sistema)
+python instalar.py
+
+# 3) Use — DÊ DUPLO-CLIQUE em run.pyw  (ou: python run.pyw)
+```
+
+- `instalar.py` baixa tudo para `deps/` ao lado (portável, não polui o
+  site-packages do sistema) e valida os imports.
+- `run.pyw` abre a GUI **sem janela de console** (extensão `.pyw` = Python
+  GUI, associada ao `pythonw.exe`).
+- **F9** inicia a gravação (a janela minimiza); **F9** de novo para e
+  restaura.
+
+> **Por que isso evita o SmartScreen?** Não há `.exe` desconhecido para o
+> Defender avaliar. O que roda é o `python.exe` da sua máquina (que o
+> Defender já confia) interpretando os `.py` do repositório.
+
+## Instalação (venv — para desenvolvimento)
 
 ```bash
 py -V:3.14 -m venv .venv
