@@ -228,7 +228,7 @@ class MacroRecorderApp(ctk.CTk):
             font=FONT_SMALL, text_color=TEXT_DIM,
         ).pack(side="left", padx=4, pady=(16, 12))
         ctk.CTkLabel(
-            hdr, text="v0.3.0", font=FONT_SMALL, text_color=TEXT_DIM
+            hdr, text="v0.4.0", font=FONT_SMALL, text_color=TEXT_DIM
         ).pack(side="right", padx=20)
 
         # tabs

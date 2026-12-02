@@ -149,12 +149,18 @@ version = VSVersionInfo(
 # ---------------------------------------------------------------------------
 a = Analysis(
     [str(SRC / "macro_recorder" / "gui.py")],
-    pathex=[str(SRC)],
+    # pathex: onde o PyInstaller procura pacotes para embutir (além do sys.path
+    # do interpretador que o roda). Incluir o site-packages do bundle garante
+    # que TODAS as deps (customtkinter, cv2, numpy, mss, ...) sejam ANALISADAS
+    # e embutidas no .exe — senao o customtkinter (so no site-packages, nao no
+    # venv dev) aparece como "missing module" e o .exe crashea com
+    # ModuleNotFoundError ao abrir.
+    pathex=[str(SRC), str(BUNDLE / "site-packages")],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
-    runtime_hooks=[],
+    runtime_hooks=[str(SRC / "macro_recorder" / "hook_path_site.py")],
     excludes=[
         "torch", "tensorflow", "pandas", "scipy", "matplotlib",
         "pytest", "IPython", "jupyter", "notebook",

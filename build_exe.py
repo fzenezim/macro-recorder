@@ -192,7 +192,9 @@ def get_standalone() -> None:
         raise RuntimeError("nao encontrei a raiz do standalone após extrair")
     if STANDALONE.exists():
         shutil.rmtree(STANDALONE, ignore_errors=True)
-    os.replace(standalone_dir, STANDALONE)
+    # shutil.move em vez de os.replace: o rename de diretório via os.replace
+    # quebra no OneDrive (reparse point / permission 5) mesmo em pasta comum.
+    shutil.move(str(standalone_dir), str(STANDALONE))
     log(f"standalone pronto em {STANDALONE}")
 
 
@@ -216,10 +218,29 @@ def _find_standalone_root(root: Path) -> Path | None:
 # ---------------------------------------------------------------------------
 def run_pyinstaller() -> None:
     log("Rodando PyInstaller (onedir)...")
-    # Nao uso --clean: o clear do cache do PyInstaller (C:\AppData\Local\pyinstaller)
-    # briga com o reparse point do OneDrive na pasta build/ e deixa PermissionError
-    # em build/macrorecorder/localpycs. Limpar manualmente o output e suficiente.
-    subprocess.run([str(VENV_PY), "-m", "PyInstaller", "macrorecorder.spec", "--noconfirm"], check=True)
+    # Nao uso --clean: o clear do cache do PyInstaller briga com o reparse point
+    # do OneDrive na pasta build/ e deixa PermissionError em localpycs. Limpar o
+    # output manualmente (dist/) e suficiente.
+    #
+    # IMPORTANTE: roda o PyInstaller com o PYTHON DO STANDALONE (nao o do venv dev).
+    # O PyInstaller embute os dados Tcl/Tk do interpretador que o executa
+    # (_tcl_data/init.tcl carrega "package require -exact Tcl <X>"). Se o
+    # interpretador que roda o PyInstaller tiver Tcl DIFERENTE do que vai rodar
+    # o .exe embutido (o python_standalone), da conflito:
+    #   "version conflict for package Tcl: have 8.6.15, need exactly 8.6.12"
+    # -> a GUI crashea ao abrir, a janela "some" (nao minimiza) e o F9 nunca
+    #    chega a funcionar. Usar o python do standalone garante que _tcl_data
+    #    bata com o interpretador embutido.
+    host_py = STANDALONE / ("python.exe" if os.name == "nt" else "python3")
+    r = subprocess.run([str(host_py), "-m", "pip", "--version"], capture_output=True, text=True)
+    if r.returncode == 0:
+        subprocess.run([str(host_py), "-m", "pip", "install", "--quiet", "pyinstaller"],
+                       check=True, capture_output=True)
+        log(f"  usando python do standalone para o PyInstaller: {host_py}")
+    else:
+        log("  standalone sem pip; usando o python do venv dev para o PyInstaller")
+        host_py = VENV_PY
+    subprocess.run([str(host_py), "-m", "PyInstaller", "macrorecorder.spec", "--noconfirm"], check=True)
 
 
 def place_icon() -> None:
@@ -268,7 +289,12 @@ def main() -> None:
     # (ele define a versao do python do venv de runtime).
     get_standalone()
     copy_package()
-    _bundle_site_packages()
+    if os.environ.get("MREC_SKIP_BUNDLE_SITE") == "1":
+        log("MREC_SKIP_BUNDLE_SITE=1: pulando _bundle_site_packages "
+            "(site-deps pre-empacotado por fora; evita o download do PyPI "
+            "que quebra com SSL/proxy MITM)")
+    else:
+        _bundle_site_packages()
     run_pyinstaller()
     place_icon()
     package_zip()
