@@ -1,0 +1,10 @@
+pyautogui>=0.9.54
+pynput>=1.7.6
+Pillow>=10.0
+mss>=9.0
+openpyxl>=3.1
+pyperclip>=1.8
+opencv-python>=4.8
+numpy>=1.26
+pywin32>=306
+customtkinter>=5.2
